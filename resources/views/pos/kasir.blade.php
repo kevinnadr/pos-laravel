@@ -4,14 +4,31 @@
 <div class="pos-layout flex-1 flex relative h-[calc(100vh-theme(spacing.16))] overflow-hidden" x-data="posApp()">
     <!-- Bagian Produk (Kiri) -->
     <div class="pos-products flex-1 flex flex-col h-full min-w-0 bg-slate-50">
+        <div class="pos-mobile-title hidden">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-600">Point of Sale</p>
+            <h1 class="mt-1 text-xl font-bold text-slate-900">Pilih produk</h1>
+        </div>
+
         <!-- Header & Pencarian -->
-        <div class="p-4 bg-white shadow-lg shadow-slate-200/50 flex flex-col gap-4 z-10 relative border border-slate-200 rounded-2xl mx-4 mt-4 mb-2">
+        <div class="pos-search-panel p-4 bg-white shadow-lg shadow-slate-200/50 flex flex-col gap-4 z-10 relative border border-slate-200 rounded-2xl mx-4 mt-4 mb-2">
             <div class="flex gap-3">
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
                     <input type="text" x-model="search" placeholder="Cari produk..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                 </div>
             </div>
+
+            <form class="flex gap-2" @submit.prevent="addProductByCode()">
+                <div class="relative min-w-0 flex-1">
+                    <i data-lucide="scan-line" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" x-model="productCodeInput" @input="productCodeMessage = ''" @keydown.enter.prevent="addProductByCode()" placeholder="Ketik / scan kode produk" aria-label="Kode produk atau barcode" autocomplete="off" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    <span>Tambah</span>
+                </button>
+            </form>
+            <p x-show="productCodeMessage" x-cloak role="status" aria-live="polite" class="text-xs font-medium" :class="productCodeMessageType === 'error' ? 'text-red-600' : 'text-emerald-600'" x-text="productCodeMessage"></p>
 
             <!-- Filter Kategori Pill -->
             <div class="flex gap-2 overflow-x-auto whitespace-nowrap custom-scrollbar pb-1">
@@ -55,9 +72,17 @@
 
                         <!-- Info Produk -->
                         <div class="p-3 flex flex-col flex-1">
+                            <span class="pos-product-category" x-text="kategoriNama(p.kategori_id)"></span>
                             <h3 class="text-sm font-bold text-slate-800 leading-tight mb-1 line-clamp-2" x-text="p.nama"></h3>
-                            <div class="text-blue-600 font-bold mt-auto" x-text="formatRp(p.harga)"></div>
-                            <div class="text-xs text-slate-500 mt-1 font-medium" x-text="'Stok: ' + p.stok"></div>
+                            <div class="mt-auto flex items-end justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-blue-600 font-bold" x-text="formatRp(p.harga)"></div>
+                                    <div class="text-xs text-slate-500 mt-1 font-medium" x-text="'Stok: ' + p.stok"></div>
+                                </div>
+                                <button type="button" @click.stop="addToCart(p)" :aria-label="`Tambah ${p.nama} ke keranjang`" class="pos-product-add hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm transition hover:bg-blue-700">
+                                    <i data-lucide="plus" class="h-5 w-5"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </template>
@@ -125,12 +150,15 @@
         </div>
     </div>
 
-    <button type="button" class="pos-mobile-cart-trigger hidden" @click="showMobileCart = true">
-        <span class="flex items-center gap-2">
-            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-            Keranjang (<span x-text="cartItemCount"></span>)
+    <button type="button" class="pos-mobile-cart-trigger hidden" :class="{ 'is-hidden': showMobileCart }" @click="showMobileCart = true">
+        <span class="pos-mobile-cart-icon">
+            <i data-lucide="shopping-bag" class="h-5 w-5"></i>
         </span>
-        <span x-text="formatRp(subtotal)"></span>
+        <span class="pos-mobile-cart-summary">
+            <span class="text-[10px] font-medium text-slate-300">Total pesanan (<span x-text="cartItemCount"></span>)</span>
+            <span class="truncate text-sm font-bold" x-text="formatRp(subtotal)"></span>
+        </span>
+        <span class="pos-mobile-cart-action">Lihat</span>
     </button>
     <div x-show="showMobileCart" @click="showMobileCart = false" class="pos-mobile-cart-backdrop" style="display: none;"></div>
 
@@ -407,21 +435,29 @@
         width: 100%;
         min-width: 0;
         height: auto !important;
-        min-height: 100dvh;
+        min-height: 0;
         overflow: visible !important;
-        padding-bottom: 5.25rem;
+        padding-bottom: calc(9.75rem + env(safe-area-inset-bottom));
     }
 
     .pos-products {
         width: 100%;
         min-width: 0;
         height: auto !important;
-        min-height: 100dvh;
+        min-height: 0;
     }
 
-    .pos-products > div:first-child {
-        margin: 0.75rem;
+    .pos-mobile-title {
+        display: block !important;
+        padding: 1rem 0.875rem 0.875rem;
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .pos-search-panel {
+        margin: 0.625rem 0.75rem 0.5rem;
         padding: 0.75rem;
+        gap: 0.625rem;
     }
 
     .pos-product-list {
@@ -431,20 +467,44 @@
     }
 
     .pos-product-list > div {
-        gap: 0.75rem;
+        gap: 0.625rem;
+    }
+
+    .pos-product-category {
+        display: block;
+        margin-bottom: 0.25rem;
+        overflow: hidden;
+        color: #64748b;
+        font-size: 0.5625rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-overflow: ellipsis;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .pos-product-add {
+        display: flex !important;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.65rem;
+    }
+
+    .pos-mobile-cart-trigger.is-hidden {
+        display: none !important;
     }
 
     .pos-cart-panel {
         display: none !important;
         position: fixed !important;
         z-index: 40 !important;
-        inset: auto 0 0 !important;
+        inset: auto 0 calc(4.25rem + env(safe-area-inset-bottom)) !important;
         width: 100% !important;
         max-width: none !important;
         height: auto !important;
-        max-height: 82dvh !important;
+        max-height: 72dvh !important;
         margin: 0 !important;
-        border-radius: 1.25rem 1.25rem 0 0 !important;
+        border-radius: 1.25rem !important;
         box-shadow: 0 -12px 35px rgb(15 23 42 / 0.2) !important;
     }
 
@@ -459,22 +519,49 @@
     .pos-mobile-cart-trigger {
         display: flex !important;
         position: fixed;
-        z-index: 35;
+        z-index: 40;
         right: 0.75rem;
-        bottom: max(0.75rem, env(safe-area-inset-bottom));
+        bottom: calc(4.25rem + env(safe-area-inset-bottom));
         left: 0.75rem;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
-        min-height: 3.25rem;
-        padding: 0.75rem 1rem;
-        border: 0;
-        border-radius: 0.875rem;
-        background: #2563eb;
+        gap: 0.5rem;
+        min-height: 3.5rem;
+        padding: 0.5rem 0.625rem;
+        border: 1px solid #1e293b;
+        border-radius: 1rem;
+        background: #0f172a;
         color: white;
-        font-size: 0.875rem;
+        text-align: left;
+        box-shadow: 0 8px 20px rgb(15 23 42 / 0.24);
+    }
+
+    .pos-mobile-cart-trigger .pos-mobile-cart-icon {
+        display: flex;
+        width: 2.5rem;
+        height: 2.5rem;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.75rem;
+        background: #2563eb;
+    }
+
+    .pos-mobile-cart-trigger .pos-mobile-cart-summary {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.1rem;
+    }
+
+    .pos-mobile-cart-trigger .pos-mobile-cart-action {
+        flex: 0 0 auto;
+        padding: 0.6rem 0.85rem;
+        border-radius: 0.7rem;
+        background: #2563eb;
+        font-size: 0.75rem;
         font-weight: 700;
-        box-shadow: 0 8px 20px rgb(37 99 235 / 0.3);
     }
 
     .pos-mobile-cart-backdrop {
@@ -492,6 +579,37 @@
 
     #receiptArea {
         min-width: 0;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .pos-product-category {
+        display: none;
+    }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1199px) {
+    body.cashier-tablet-layout > main {
+        overflow: hidden;
+    }
+
+    body.cashier-tablet-layout .pos-layout {
+        height: auto;
+        min-height: 0;
+        flex: 1;
+    }
+
+    body.cashier-tablet-layout .pos-product-list > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    body.cashier-tablet-layout .pos-cart-panel {
+        width: 34%;
+        min-width: 17rem;
+        max-width: 25rem;
+        margin-right: 1rem;
+        border-radius: 1.25rem;
     }
 }
 
@@ -591,7 +709,11 @@
     function posApp() {
         return {
             produks: @json($produks),
+            kategoris: @json($kategoris->map(fn ($kategori) => ['id' => $kategori->id, 'nama' => $kategori->nama])->values()),
             search: '',
+            productCodeInput: '',
+            productCodeMessage: '',
+            productCodeMessageType: '',
             kategoriFilter: 0,
             cart: [],
             
@@ -634,6 +756,10 @@
             getCartQty(id) {
                 const item = this.cart.find(i => i.id === id);
                 return item ? item.qty : 0;
+            },
+
+            kategoriNama(id) {
+                return this.kategoris.find(kategori => kategori.id === id)?.nama || 'Produk';
             },
 
             get subtotal() {
@@ -705,6 +831,34 @@
                         alert('Stok produk habis!');
                     }
                 }
+            },
+
+            addProductByCode() {
+                const code = this.productCodeInput.trim().toLocaleLowerCase();
+                if (!code) {
+                    this.productCodeMessage = 'Masukkan kode produk terlebih dahulu.';
+                    this.productCodeMessageType = 'error';
+                    return;
+                }
+
+                const produk = this.produks.find(item => item.kode.trim().toLocaleLowerCase() === code);
+                if (!produk) {
+                    this.productCodeMessage = 'Kode produk tidak ditemukan atau stok habis.';
+                    this.productCodeMessageType = 'error';
+                    return;
+                }
+
+                const item = this.cart.find(cartItem => cartItem.id === produk.id);
+                if (item && item.qty >= produk.stok) {
+                    this.productCodeMessage = `Stok ${produk.nama} sudah maksimal (${produk.stok}).`;
+                    this.productCodeMessageType = 'error';
+                    return;
+                }
+
+                this.addToCart(produk);
+                this.productCodeInput = '';
+                this.productCodeMessage = `${produk.nama} ditambahkan ke keranjang.`;
+                this.productCodeMessageType = 'success';
             },
             
             updateQty(id, change) {

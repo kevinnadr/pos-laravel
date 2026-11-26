@@ -27,7 +27,8 @@ class SidebarNavigationTest extends TestCase
                 'Pengaturan',
             ])
             ->assertDontSee('title="Kategori"', false)
-            ->assertDontSee('title="Point of Sale"', false);
+            ->assertDontSee('title="Point of Sale"', false)
+            ->assertDontSee('text-slate-800 cashier-tablet-layout" x-data=', false);
     }
 
     public function test_category_page_redirects_to_product_management(): void
@@ -50,7 +51,27 @@ class SidebarNavigationTest extends TestCase
 
         $this->get(route('pos'))
             ->assertOk()
+            ->assertSee('text-slate-800 cashier-tablet-layout" x-data=', false)
+            ->assertSee('mobile-cashier-header', false)
+            ->assertSee('mobile-cashier-nav', false)
+            ->assertSee('Pilih produk')
+            ->assertSee('Total pesanan')
+            ->assertSee('Lihat')
+            ->assertSee('Ketik / scan kode produk')
+            ->assertSee('addProductByCode()', false)
+            ->assertSee('Kode produk tidak ditemukan atau stok habis.')
+            ->assertSee('tabletNavOpen = !tabletNavOpen', false)
+            ->assertSee('grid-template-columns: repeat(3, minmax(0, 1fr))', false)
+            ->assertSee('rounded-full', false)
             ->assertSee('title="Point of Sale"', false)
             ->assertSee('title="Riwayat Transaksi"', false);
+
+        $this->get(route('produk'))
+            ->assertOk()
+            ->assertSee('text-slate-800 cashier-tablet-layout" x-data=', false);
+
+        $this->get(route('riwayat'))
+            ->assertOk()
+            ->assertSee('text-slate-800 cashier-tablet-layout" x-data=', false);
     }
 }

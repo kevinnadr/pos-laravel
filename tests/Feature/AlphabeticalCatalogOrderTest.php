@@ -65,7 +65,9 @@ class AlphabeticalCatalogOrderTest extends TestCase
         $this->get(route('pos'))
             ->assertOk()
             ->assertSeeInOrder($expectedOrder)
-            ->assertSeeInOrder(['Adidas', 'Zebra']);
+            ->assertSeeInOrder(['Adidas', 'Zebra'])
+            ->assertSee('ADI', false)
+            ->assertSee('ZEB', false);
 
     }
 
