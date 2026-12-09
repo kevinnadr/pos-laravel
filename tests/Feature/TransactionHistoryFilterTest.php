@@ -15,7 +15,10 @@ class TransactionHistoryFilterTest extends TestCase
 
     public function test_transaction_history_can_be_filtered_by_a_date_range(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create([
+            'role' => 'kasir',
+            'status' => 'aktif',
+        ]));
 
         $this->createTransaction('TRX-BEFORE', '2026-10-30 23:59:00');
         $this->createTransaction('TRX-START', '2026-10-31 00:00:00');
@@ -35,7 +38,10 @@ class TransactionHistoryFilterTest extends TestCase
 
     public function test_transaction_history_can_be_filtered_by_one_exact_date(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create([
+            'role' => 'kasir',
+            'status' => 'aktif',
+        ]));
 
         $this->createTransaction('TRX-PREVIOUS', '2026-10-31 23:59:00');
         $this->createTransaction('TRX-MORNING', '2026-11-01 08:15:00');
@@ -55,7 +61,10 @@ class TransactionHistoryFilterTest extends TestCase
 
     public function test_transaction_history_rejects_an_end_date_before_the_start_date(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create([
+            'role' => 'kasir',
+            'status' => 'aktif',
+        ]));
 
         $this->get(route('riwayat', [
             'tanggal_mulai' => '2026-11-02',

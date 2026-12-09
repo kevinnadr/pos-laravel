@@ -129,7 +129,7 @@
             <h3 class="text-sm font-bold text-slate-800">Transaksi Terbaru</h3>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[600px]">
+            <table class="w-full min-w-[600px] text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider">
                         <th class="p-4">ID Transaksi</th>

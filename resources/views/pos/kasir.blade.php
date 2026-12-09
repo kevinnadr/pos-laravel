@@ -1,7 +1,7 @@
 @extends('pos.layout')
 
 @section('content')
-<div class="pos-layout flex-1 flex relative h-[calc(100vh-theme(spacing.16))] overflow-hidden" x-data="posApp()">
+<div class="pos-layout flex-1 flex relative h-[calc(100vh-theme(spacing.16))] overflow-hidden" x-data="posApp()" x-effect="$el.closest('main').classList.toggle('payment-modal-open', showPaymentModal || showSuccessModal)">
     <!-- Bagian Produk (Kiri) -->
     <div class="pos-products flex-1 flex flex-col h-full min-w-0 bg-slate-50">
         <div class="pos-mobile-title hidden">
@@ -163,14 +163,14 @@
     <div x-show="showMobileCart" @click="showMobileCart = false" class="pos-mobile-cart-backdrop" style="display: none;"></div>
 
     <!-- Modal Pembayaran -->
-    <div x-show="showPaymentModal" class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" style="display: none;" x-transition>
-        <div @click.away="closePaymentModal()" class="bg-white w-full max-w-md rounded-2xl shadow-2xl flex flex-col max-h-[95vh]">
+    <div x-show="showPaymentModal" class="payment-modal-overlay fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" style="display: none;" x-transition>
+        <div @click.away="closePaymentModal()" class="payment-modal-card bg-white w-full max-w-md rounded-2xl shadow-2xl flex flex-col max-h-[95vh]">
             <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-white rounded-t-2xl">
                 <h3 class="font-bold text-lg text-slate-800">Pembayaran</h3>
                 <button @click="closePaymentModal()" class="text-slate-400 hover:bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             
-            <div class="p-5 flex-1 overflow-y-auto space-y-5 custom-scrollbar">
+            <div class="payment-modal-scroll p-5 flex-1 min-h-0 overflow-y-auto space-y-5 custom-scrollbar">
                 
                 <!-- Tab Metode Pembayaran -->
                 <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl">
@@ -292,7 +292,7 @@
             </div>
 
             <!-- Footer Modal Pembayaran -->
-            <div class="p-4 border-t border-slate-100 bg-white rounded-b-2xl flex gap-3 shadow-[0_-10px_20px_-15px_rgba(0,0,0,0.05)] z-10">
+            <div class="payment-modal-footer p-4 border-t border-slate-100 bg-white rounded-b-2xl flex shrink-0 gap-3 shadow-[0_-10px_20px_-15px_rgba(0,0,0,0.05)] z-10">
                 <button @click="closePaymentModal()" class="flex-1 px-4 py-3 border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 rounded-xl font-bold transition text-sm">Batal</button>
                 <button @click="processPayment()" :disabled="!isReadyToPay" class="flex-[1.5] px-4 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-bold shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2 text-sm">
                     <i data-lucide="check-circle" class="w-4 h-4"></i> Konfirmasi Bayar
@@ -408,6 +408,27 @@
 
 <style>
 @media screen and (max-width: 767px) {
+    body.cashier-tablet-layout > main.payment-modal-open {
+        z-index: 60 !important;
+    }
+
+    .payment-modal-overlay {
+        padding: 0.75rem 0.75rem calc(4.75rem + env(safe-area-inset-bottom)) !important;
+    }
+
+    .payment-modal-card {
+        max-height: calc(100vh - 5.5rem - env(safe-area-inset-bottom)) !important;
+        max-height: calc(100dvh - 5.5rem - env(safe-area-inset-bottom)) !important;
+    }
+
+    .payment-modal-scroll {
+        overscroll-behavior: contain;
+    }
+
+    .payment-modal-footer {
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+    }
+
     body {
         display: block !important;
         width: 100%;

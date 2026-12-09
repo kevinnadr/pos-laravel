@@ -28,6 +28,10 @@ class SidebarNavigationTest extends TestCase
             ])
             ->assertDontSee('title="Kategori"', false)
             ->assertDontSee('title="Point of Sale"', false)
+            ->assertSee('text-slate-800 admin-responsive-layout" x-data=', false)
+            ->assertSee('mobile-admin-header', false)
+            ->assertSee('mobile-admin-nav', false)
+            ->assertSee('grid-template-columns: repeat(5, minmax(0, 1fr))', false)
             ->assertDontSee('text-slate-800 cashier-tablet-layout" x-data=', false);
     }
 
@@ -54,6 +58,7 @@ class SidebarNavigationTest extends TestCase
             ->assertSee('text-slate-800 cashier-tablet-layout" x-data=', false)
             ->assertSee('mobile-cashier-header', false)
             ->assertSee('mobile-cashier-nav', false)
+            ->assertDontSee('<nav class="mobile-admin-nav" aria-label="Navigasi admin">', false)
             ->assertSee('Pilih produk')
             ->assertSee('Total pesanan')
             ->assertSee('Lihat')

@@ -55,7 +55,7 @@
 
     <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 overflow-hidden mb-8">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full min-w-[900px] text-left border-collapse">
                 <thead class="bg-white shadow-sm border-b-2 border-slate-100">
                     <tr class="text-slate-700 uppercase text-xs font-extrabold tracking-wider">
                         <th class="px-5 py-5 rounded-tl-xl text-center">Produk</th>

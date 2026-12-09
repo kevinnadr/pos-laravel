@@ -238,28 +238,45 @@ class PosController extends Controller
             'diskon' => 'required|integer',
             'total' => 'required|integer',
             'metode' => 'required|string',
-            'bayar' => 'required|integer',
+            'bayar' => 'required|integer|gte:total',
             'items' => 'required|array',
-            'items.*.id' => 'required|integer',
-            'items.*.qty' => 'required|integer',
+            'items.*.id' => 'required|integer|exists:produks,id',
+            'items.*.qty' => 'required|integer|min:1',
         ]);
 
-        $transaksiId = 'TRX-' . date('ymd') . '-' . rand(1000, 9999);
+        $transaksi = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $request) {
+            $quantities = [];
+            foreach ($data['items'] as $item) {
+                $quantities[$item['id']] = ($quantities[$item['id']] ?? 0) + $item['qty'];
+            }
 
-        $transaksi = Transaksi::create([
-            'id' => $transaksiId,
-            'user_id' => $request->user()->id,
-            'kasir' => $request->user()->name,
-            'subtotal' => $data['subtotal'],
-            'diskon' => $data['diskon'],
-            'total' => $data['total'],
-            'metode' => $data['metode'],
-            'bayar' => $data['bayar'],
-        ]);
+            $produks = Produk::whereIn('id', array_keys($quantities))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
-        foreach ($data['items'] as $item) {
-            $produk = Produk::find($item['id']);
-            if ($produk) {
+            foreach ($quantities as $produkId => $quantity) {
+                if ($produks[$produkId]->stok < $quantity) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'items' => 'Jumlah produk melebihi stok yang tersedia.',
+                    ]);
+                }
+            }
+
+            $transaksi = Transaksi::create([
+                'id' => 'TRX-' . date('ymd') . '-' . rand(1000, 9999),
+                'user_id' => $request->user()->id,
+                'kasir' => $request->user()->name,
+                'subtotal' => $data['subtotal'],
+                'diskon' => $data['diskon'],
+                'total' => $data['total'],
+                'metode' => $data['metode'],
+                'bayar' => $data['bayar'],
+            ]);
+
+            foreach ($data['items'] as $item) {
+                $produk = $produks[$item['id']];
                 TransaksiItem::create([
                     'transaksi_id' => $transaksi->id,
                     'produk_id' => $produk->id,
@@ -268,11 +285,14 @@ class PosController extends Controller
                     'harga_modal' => $produk->harga_modal,
                     'qty' => $item['qty'],
                 ]);
-                
-                // Reduce stock
-                $produk->decrement('stok', $item['qty']);
             }
-        }
+
+            foreach ($quantities as $produkId => $quantity) {
+                $produks[$produkId]->decrement('stok', $quantity);
+            }
+
+            return $transaksi;
+        });
 
         return response()->json([
             'success' => true,
