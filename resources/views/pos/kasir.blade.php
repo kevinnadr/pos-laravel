@@ -621,14 +621,14 @@
     }
 
     body.cashier-tablet-layout .pos-product-list > div {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
         gap: 0.75rem;
     }
 
     body.cashier-tablet-layout .pos-cart-panel {
-        width: 34%;
-        min-width: 17rem;
-        max-width: 25rem;
+        width: 30%;
+        min-width: 16rem;
+        max-width: 22rem;
         margin-right: 1rem;
         border-radius: 1.25rem;
     }
