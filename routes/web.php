@@ -25,6 +25,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,kasir')->group(function () {
         Route::get('/pos', [PosController::class, 'pos'])->name('pos');
         Route::post('/pos/checkout', [PosController::class, 'storeTransaksi'])->name('pos.checkout');
+        Route::post('/pos/verify-removal-pin', [PosController::class, 'verifyCartRemovalPin'])
+            ->name('pos.verify-removal-pin');
         Route::get('/riwayat', [PosController::class, 'riwayat'])->name('riwayat');
     });
 

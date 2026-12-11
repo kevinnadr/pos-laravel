@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class SettingController extends Controller
@@ -35,16 +36,30 @@ class SettingController extends Controller
             'email_toko' => 'nullable|email|max:255',
             'footer_struk' => 'required',
             'footer_login' => 'nullable|string|max:255',
+            'cart_removal_pin' => ['nullable', 'bail', 'string', 'regex:/^[0-9]{4,12}$/'],
             'bank_nama' => 'required',
             'bank_rekening' => 'required',
             'bank_atas_nama' => 'required',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'qris_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ], [
+            'cart_removal_pin.regex' => 'PIN harus terdiri dari 4 sampai 12 angka.',
         ]);
 
         $setting = Setting::first();
         
-        $data = $request->except(['logo', 'qris_image', '_token', '_method']);
+        $data = $request->except([
+            'logo',
+            'qris_image',
+            'cart_removal_pin',
+            'cart_removal_pin_hash',
+            '_token',
+            '_method',
+        ]);
+
+        if ($request->filled('cart_removal_pin')) {
+            $data['cart_removal_pin_hash'] = Hash::make($request->input('cart_removal_pin'));
+        }
 
         if ($request->hasFile('logo')) {
             if ($setting->logo) {

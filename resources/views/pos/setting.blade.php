@@ -67,6 +67,17 @@
                     </div>
 
                     <div>
+                        <label for="cart_removal_pin" class="block text-sm font-semibold text-slate-700 mb-1">PIN Pengurangan / Hapus Produk</label>
+                        <input id="cart_removal_pin" type="password" name="cart_removal_pin" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="new-password" class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ $setting->cart_removal_pin_hash ? 'PIN sudah diatur. Isi PIN baru untuk menggantinya; kosongkan untuk mempertahankan PIN saat ini.' : 'Atur PIN 4–12 angka. PIN ini diminta sebelum jumlah produk dikurangi atau keranjang dikosongkan.' }}
+                        </p>
+                        @error('cart_removal_pin')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Logo Toko (Opsional)</label>
                         <div class="flex items-center gap-4">
                             <div class="w-16 h-16 bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden shrink-0 relative">

@@ -10,4 +10,6 @@ class Setting extends Model
     use HasFactory;
 
     protected $guarded = ['id'];
+
+    protected $hidden = ['cart_removal_pin_hash'];
 }

@@ -1,7 +1,7 @@
 @extends('pos.layout')
 
 @section('content')
-<div class="pos-layout flex-1 flex relative h-[calc(100vh-theme(spacing.16))] overflow-hidden" x-data="posApp()" x-effect="$el.closest('main').classList.toggle('payment-modal-open', showPaymentModal || showSuccessModal)">
+<div class="pos-layout flex-1 flex relative h-[calc(100vh-theme(spacing.16))] overflow-hidden" x-data="posApp()" x-effect="$el.closest('main').classList.toggle('payment-modal-open', showPaymentModal || showSuccessModal || showRemovalPinModal)">
     <!-- Bagian Produk (Kiri) -->
     <div class="pos-products flex-1 flex flex-col h-full min-w-0 bg-slate-50">
         <div class="pos-mobile-title hidden">
@@ -101,7 +101,7 @@
                 <i data-lucide="shopping-cart" class="w-5 h-5"></i> 
                 Keranjang <span class="bg-blue-500 w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold" x-text="cartItemCount"></span>
             </h2>
-            <button @click="cart = []" x-show="cart.length > 0" class="text-blue-200 hover:text-white text-xs font-semibold transition">Kosongkan</button>
+            <button @click="requestCartRemoval({ type: 'clear' })" x-show="cart.length > 0" class="text-blue-200 hover:text-white text-xs font-semibold transition">Kosongkan</button>
         </div>
 
         <!-- Isi Keranjang -->
@@ -129,7 +129,7 @@
                             <p class="text-blue-600 font-bold text-xs mt-1" x-text="formatRp(item.harga)"></p>
                         </div>
                         <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200">
-                            <button @click="updateQty(item.id, -1)" class="w-7 h-7 bg-white rounded flex items-center justify-center shadow-sm text-slate-600 hover:text-blue-600 hover:bg-slate-50 font-bold">-</button>
+                            <button @click="requestCartRemoval({ type: 'decrease', id: item.id })" aria-label="Kurangi jumlah produk" class="w-7 h-7 bg-white rounded flex items-center justify-center shadow-sm text-slate-600 hover:text-blue-600 hover:bg-slate-50 font-bold">-</button>
                             <span class="w-6 text-center text-sm font-bold text-slate-700" x-text="item.qty"></span>
                             <button @click="updateQty(item.id, 1)" class="w-7 h-7 bg-white rounded flex items-center justify-center shadow-sm text-slate-600 hover:text-blue-600 hover:bg-slate-50 font-bold">+</button>
                         </div>
@@ -147,6 +147,32 @@
             <button @click="openPaymentModal()" :disabled="cart.length === 0" class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition">
                 <i data-lucide="credit-card" class="w-5 h-5"></i> Bayar
             </button>
+        </div>
+    </div>
+
+    <!-- Modal Otorisasi Pengurangan Keranjang -->
+    <div x-show="showRemovalPinModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm" style="display: none;" x-transition>
+        <div @click.away="closeRemovalPinModal()" class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+            <div class="mb-4 flex items-start justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-800">Konfirmasi dengan PIN</h3>
+                    <p class="mt-1 text-sm text-slate-500" x-text="pendingCartAction?.type === 'clear' ? 'Masukkan PIN admin untuk mengosongkan keranjang.' : 'Masukkan PIN admin untuk mengurangi atau menghapus produk.'"></p>
+                </div>
+                <button type="button" @click="closeRemovalPinModal()" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100" aria-label="Tutup">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+            <form @submit.prevent="confirmCartRemoval()">
+                <label for="cartRemovalPin" class="mb-1 block text-sm font-semibold text-slate-700">PIN Admin</label>
+                <input id="cartRemovalPin" type="password" x-model="removalPin" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="off" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-lg tracking-[0.3em] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <p x-show="removalPinError" x-cloak role="alert" class="mt-2 text-sm text-red-600" x-text="removalPinError"></p>
+                <div class="mt-5 flex gap-3">
+                    <button type="button" @click="closeRemovalPinModal()" :disabled="removalPinLoading" class="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50">Batal</button>
+                    <button type="submit" :disabled="removalPinLoading || removalPin.length < 4" class="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                        <span x-text="removalPinLoading ? 'Memeriksa...' : 'Konfirmasi'"></span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -739,6 +765,11 @@
             cart: [],
             
             showPaymentModal: false,
+            showRemovalPinModal: false,
+            removalPin: '',
+            removalPinError: '',
+            removalPinLoading: false,
+            pendingCartAction: null,
             showMobileCart: false,
             metode: 'cash',
             
@@ -885,12 +916,78 @@
             updateQty(id, change) {
                 const item = this.cart.find(i => i.id === id);
                 if (!item) return;
-                
+
+                if (change < 0) {
+                    this.requestCartRemoval({ type: 'decrease', id });
+                    return;
+                }
+
                 const newQty = item.qty + change;
-                if (newQty <= 0) {
-                    this.cart = this.cart.filter(i => i.id !== id);
-                } else if (newQty <= item.stok) {
+                if (newQty <= item.stok) {
                     item.qty = newQty;
+                }
+            },
+
+            requestCartRemoval(action) {
+                this.pendingCartAction = action;
+                this.removalPin = '';
+                this.removalPinError = '';
+                this.showRemovalPinModal = true;
+                setTimeout(() => document.getElementById('cartRemovalPin')?.focus(), 50);
+            },
+
+            closeRemovalPinModal() {
+                if (this.removalPinLoading) return;
+
+                this.showRemovalPinModal = false;
+                this.pendingCartAction = null;
+                this.removalPin = '';
+                this.removalPinError = '';
+            },
+
+            async confirmCartRemoval() {
+                if (this.removalPinLoading || !this.pendingCartAction) return;
+
+                this.removalPinLoading = true;
+                this.removalPinError = '';
+
+                try {
+                    const response = await fetch("{{ route('pos.verify-removal-pin') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({ pin: this.removalPin }),
+                    });
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        this.removalPinError = data.message || 'PIN tidak dapat diverifikasi.';
+                        return;
+                    }
+
+                    if (this.pendingCartAction.type === 'clear') {
+                        this.cart = [];
+                    } else if (this.pendingCartAction.type === 'decrease') {
+                        const item = this.cart.find(i => i.id === this.pendingCartAction.id);
+                        if (item) {
+                            if (item.qty <= 1) {
+                                this.cart = this.cart.filter(i => i.id !== item.id);
+                            } else {
+                                item.qty--;
+                            }
+                        }
+                    }
+
+                    this.showRemovalPinModal = false;
+                    this.pendingCartAction = null;
+                    this.removalPin = '';
+                } catch {
+                    this.removalPinError = 'Gagal memverifikasi PIN. Periksa koneksi lalu coba lagi.';
+                } finally {
+                    this.removalPinLoading = false;
                 }
             },
             

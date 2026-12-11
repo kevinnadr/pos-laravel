@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Kategori;
 use App\Models\Produk;
+use App\Models\Setting;
 use App\Models\Transaksi;
 use App\Models\TransaksiItem;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 class PosController extends Controller
 {
@@ -185,6 +188,42 @@ class PosController extends Controller
             ->orderBy('nama')
             ->get();
         return view('pos.kasir', compact('kategoris', 'produks'));
+    }
+
+    public function verifyCartRemovalPin(Request $request)
+    {
+        $data = $request->validate([
+            'pin' => ['required', 'bail', 'string', 'regex:/^[0-9]{4,12}$/'],
+        ], [
+            'pin.required' => 'Masukkan PIN admin.',
+            'pin.regex' => 'PIN harus terdiri dari 4 sampai 12 angka.',
+        ]);
+
+        $pinHash = Setting::value('cart_removal_pin_hash');
+        if (!$pinHash) {
+            return response()->json([
+                'message' => 'PIN penghapusan belum diatur oleh admin.',
+            ], 409);
+        }
+
+        $key = 'cart-removal-pin:'.$request->user()->getAuthIdentifier().':'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return response()->json([
+                'message' => 'Terlalu banyak percobaan PIN. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.',
+            ], 429);
+        }
+
+        if (!Hash::check($data['pin'], $pinHash)) {
+            RateLimiter::hit($key, 60);
+
+            return response()->json([
+                'message' => 'PIN tidak sesuai.',
+            ], 422);
+        }
+
+        RateLimiter::clear($key);
+
+        return response()->json(['success' => true]);
     }
 
     public function riwayat(Request $request)
