@@ -54,6 +54,20 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
+## Deploying with SQLite
+
+The application defaults to SQLite at `database/database.sqlite`. The database file is created before Composer's package-discovery step and is intentionally excluded from Git so production data is not overwritten by deployments.
+
+On the server, keep `.env` outside Git, set a unique `APP_KEY`, and set `APP_ENV=production` and `APP_DEBUG=false`. Ensure the PHP process can read and write `database/database.sqlite` and its containing `database` directory. After deploying the code, run:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan config:clear
+php artisan migrate --force
+```
+
+Back up `database/database.sqlite` before deploying migrations. Do not commit the production `.env` or SQLite database file.
+
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

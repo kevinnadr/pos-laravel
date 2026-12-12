@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            return;
+        }
+
         if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
             $pengaturan = \App\Models\Setting::first();
             \Illuminate\Support\Facades\View::share('pengaturan', $pengaturan);

@@ -52,6 +52,9 @@
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
         ],
+        "pre-autoload-dump": [
+            "@php -r \"if (!file_exists('database/database.sqlite') && !touch('database/database.sqlite')) { fwrite(STDERR, 'Unable to create database/database.sqlite'.PHP_EOL); exit(1); }\""
+        ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
