@@ -15,6 +15,7 @@ class SettingController extends Controller
         if (!$setting) {
             $setting = Setting::create([
                 'nama_toko' => 'Raket Murah Jogja',
+                'deskripsi_login' => 'Sistem kasir terpadu untuk toko peralatan badminton — raket, sepatu, tas, kok, dan aksesori.',
                 'alamat_toko' => 'Jl. Olahraga No. 88, Bandung',
                 'no_telp' => '081234567890',
                 'footer_struk' => 'Terima kasih atas kunjungan Anda!',
@@ -36,6 +37,7 @@ class SettingController extends Controller
             'email_toko' => 'nullable|email|max:255',
             'footer_struk' => 'required',
             'footer_login' => 'nullable|string|max:255',
+            'deskripsi_login' => 'nullable|string|max:500',
             'cart_removal_pin' => ['nullable', 'bail', 'string', 'regex:/^[0-9]{4,12}$/'],
             'bank_nama' => 'required',
             'bank_rekening' => 'required',

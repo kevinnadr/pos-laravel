@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Raket Murah Jogja</title>
+    <title>Login - {{ $pengaturan->nama_toko ?? 'Raket Murah Jogja' }}</title>
     @if(isset($pengaturan) && $pengaturan->logo)
     <link rel="icon" href="{{ asset('storage/' . $pengaturan->logo) }}">
     @endif
@@ -36,19 +36,23 @@
         <div class="w-full md:w-1/2 bg-blue-600 p-4 sm:p-6 md:p-10 text-white flex flex-col md:justify-between">
             <div>
                 <div class="w-10 h-10 md:w-12 md:h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 md:mb-6 shadow-sm">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-white w-7 h-7 transform rotate-45">
-                        <rect x="8" y="2" width="8" height="12" rx="4" />
-                        <line x1="12" y1="14" x2="12" y2="18" stroke-width="1.5" />
-                        <line x1="12" y1="18" x2="12" y2="23" stroke-width="3" />
-                        <line x1="8" y1="6" x2="16" y2="6" stroke-width="1" opacity="0.5" />
-                        <line x1="8" y1="10" x2="16" y2="10" stroke-width="1" opacity="0.5" />
-                        <line x1="10" y1="2" x2="10" y2="14" stroke-width="1" opacity="0.5" />
-                        <line x1="14" y1="2" x2="14" y2="14" stroke-width="1" opacity="0.5" />
-                    </svg>
+                    @if(isset($pengaturan) && $pengaturan->logo)
+                        <img src="{{ asset('storage/' . $pengaturan->logo) }}" alt="Logo {{ $pengaturan->nama_toko }}" class="w-full h-full rounded-xl object-contain p-1">
+                    @else
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-white w-7 h-7 transform rotate-45">
+                            <rect x="8" y="2" width="8" height="12" rx="4" />
+                            <line x1="12" y1="14" x2="12" y2="18" stroke-width="1.5" />
+                            <line x1="12" y1="18" x2="12" y2="23" stroke-width="3" />
+                            <line x1="8" y1="6" x2="16" y2="6" stroke-width="1" opacity="0.5" />
+                            <line x1="8" y1="10" x2="16" y2="10" stroke-width="1" opacity="0.5" />
+                            <line x1="10" y1="2" x2="10" y2="14" stroke-width="1" opacity="0.5" />
+                            <line x1="14" y1="2" x2="14" y2="14" stroke-width="1" opacity="0.5" />
+                        </svg>
+                    @endif
                 </div>
-                <h1 class="text-2xl md:text-3xl font-bold mb-2 md:mb-4">Raket Murah Jogja</h1>
+                <h1 class="text-2xl md:text-3xl font-bold mb-2 md:mb-4">{{ $pengaturan->nama_toko ?? 'Raket Murah Jogja' }}</h1>
                 <p class="text-blue-100 text-sm md:text-base leading-relaxed">
-                    Sistem kasir terpadu untuk toko peralatan badminton — raket, sepatu, tas, kok, dan aksesori.
+                    {{ $pengaturan->deskripsi_login ?? 'Sistem kasir terpadu untuk toko peralatan badminton — raket, sepatu, tas, kok, dan aksesori.' }}
                 </p>
             </div>
         </div>

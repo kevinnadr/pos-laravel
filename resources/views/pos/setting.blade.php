@@ -31,6 +31,16 @@
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Toko</label>
                         <input type="text" name="nama_toko" value="{{ old('nama_toko', $setting->nama_toko) }}" class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm" required>
+                        <p class="mt-1 text-xs text-slate-500">Nama ini juga ditampilkan sebagai judul di halaman login.</p>
+                    </div>
+
+                    <div>
+                        <label for="deskripsi_login" class="block text-sm font-semibold text-slate-700 mb-1">Deskripsi Halaman Login</label>
+                        <textarea id="deskripsi_login" name="deskripsi_login" rows="3" maxlength="500" class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm">{{ old('deskripsi_login', $setting->deskripsi_login) }}</textarea>
+                        <p class="mt-1 text-xs text-slate-500">Kosongkan jika deskripsi tidak ingin ditampilkan.</p>
+                        @error('deskripsi_login')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
@@ -79,6 +89,7 @@
 
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Logo Toko (Opsional)</label>
+                        <p class="mb-2 text-xs text-slate-500">Logo ini juga ditampilkan di halaman login.</p>
                         <div class="flex items-center gap-4">
                             <div class="w-16 h-16 bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden shrink-0 relative">
                                 <template x-if="logoPreview">
