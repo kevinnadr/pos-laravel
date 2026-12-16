@@ -679,6 +679,7 @@
 /* Print Styles */
 @media print {
     @page {
+        size: 80mm 200mm;
         margin: 0;
     }
 
@@ -688,13 +689,20 @@
 
     html, body {
         display: block !important;
-        width: auto !important;
+        width: 80mm !important;
         height: auto !important;
         min-height: 0 !important;
         overflow: visible !important;
         position: static !important;
         margin: 0 !important;
         padding: 0 !important;
+    }
+
+    main {
+        width: 80mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
     }
 
     #receiptModal {
